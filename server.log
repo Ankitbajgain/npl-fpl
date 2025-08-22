@@ -1,0 +1,20 @@
+
+> fpl-fantasy-cricket@2.0.0 start
+> node src/app.js
+
+Loading resultsController...
+Exporting functions...
+Module exports completed.
+🏏 Fantasy Cricket Pro API server running on port 3000
+🌍 Supporting international cricket leagues and matches
+📊 API documentation available at http://localhost:3000
+2025-08-12T11:12:22.335Z - GET /api/cricket-teams
+2025-08-12T11:12:35.717Z - GET /api/cricket-teams
+2025-08-12T11:12:40.573Z - GET /api/players
+2025-08-12T11:12:44.767Z - GET /api/players
+2025-08-12T11:12:49.933Z - GET /api/matches
+2025-08-12T11:12:57.581Z - GET /api/matches
+2025-08-12T11:13:39.468Z - GET /api/leagues
+2025-08-12T11:13:44.108Z - GET /api/leagues
+2025-08-12T11:13:49.709Z - GET /api/leagues
+2025-08-12T11:13:55.785Z - GET /api/matches

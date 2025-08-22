@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NPL 2024 Fantasy Cricket - Admin Panel</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+    <style>
+      .sidebar {
+        min-height: 100vh;
+        background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+        box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+      }
+      .sidebar .nav-link {
+        color: #e0e6ed;
+        border-radius: 8px;
+        margin: 2px 0;
+        transition: all 0.3s ease;
+      }
+      .sidebar .nav-link:hover,
+      .sidebar .nav-link.active {
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+        transform: translateX(5px);
+      }
+      .main-content {
+        background-color: #f8f9fa;
+        min-height: 100vh;
+      }
+      .stat-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 15px;
+        color: white;
+        border: none;
+        transition: transform 0.3s ease;
+      }
+      .stat-card:hover {
+        transform: translateY(-5px);
+      }
+      .content-section {
+        display: none;
+      }
+      .content-section.active {
+        display: block;
+      }
+      .table-responsive {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+      }
+      .badge {
+        font-size: 0.8em;
+      }
+      .header-title {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container-fluid">
+      <div class="row">
+        <!-- Sidebar -->
+        <nav class="col-md-3 col-lg-2 d-md-block sidebar p-3">
+          <div class="position-sticky">
+            <h4 class="text-white mb-4">
+              <i class="bi bi-trophy-fill"></i> NPL Admin
+            </h4>
+
+            <ul class="nav flex-column">
+              <li class="nav-item">
+                <a class="nav-link active" href="#" data-section="dashboard">
+                  <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#" data-section="users">
+                  <i class="bi bi-people"></i> Users
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#" data-section="matches">
+                  <i class="bi bi-calendar-event"></i> Matches
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#" data-section="players">
+                  <i class="bi bi-person-badge"></i> Players
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#" data-section="data-sync">
+                  <i class="bi bi-arrow-repeat"></i> Data Sync
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#" data-section="logs">
+                  <i class="bi bi-journal-text"></i> System Logs
+                </a>
+              </li>
+            </ul>
+
+            <hr class="text-white mt-4" />
+            <div class="text-white-50 small">
+              <div>Logged in as: <strong id="admin-name">Admin</strong></div>
+              <button
+                class="btn btn-outline-light btn-sm mt-2"
+                onclick="logout()"
+              >
+                <i class="bi bi-box-arrow-right"></i> Logout
+              </button>
+            </div>
+          </div>
+        </nav>
+
+        <!-- Main content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+          <!-- Header -->
+          <div
+            class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3"
+          >
+            <h1 class="h2 header-title">
+              NPL 2024 Fantasy Cricket Admin Panel
+            </h1>
+            <div class="btn-toolbar mb-2 mb-md-0">
+              <div class="btn-group me-2">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-primary"
+                  onclick="refreshData()"
+                >
+                  <i class="bi bi-arrow-clockwise"></i> Refresh
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dashboard Section -->
+          <div id="dashboard-section" class="content-section active">
+            <div class="row mb-4">
+              <div class="col-md-3 mb-3">
+                <div class="card stat-card">
+                  <div class="card-body text-center">
+                    <i class="bi bi-people-fill display-4"></i>
+                    <h3 id="total-users">-</h3>
+                    <p class="mb-0">Total Users</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3 mb-3">
+                <div class="card stat-card">
+                  <div class="card-body text-center">
+                    <i class="bi bi-calendar-event-fill display-4"></i>
+                    <h3 id="total-matches">-</h3>
+                    <p class="mb-0">Total Matches</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3 mb-3">
+                <div class="card stat-card">
+                  <div class="card-body text-center">
+                    <i class="bi bi-person-badge-fill display-4"></i>
+                    <h3 id="total-players">-</h3>
+                    <p class="mb-0">Total Players</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3 mb-3">
+                <div class="card stat-card">
+                  <div class="card-body text-center">
+                    <i class="bi bi-trophy-fill display-4"></i>
+                    <h3 id="fantasy-teams">-</h3>
+                    <p class="mb-0">Fantasy Teams</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-12">
+                <h4>Recent Activity</h4>
+                <div class="table-responsive">
+                  <table class="table table-striped">
+                    <thead>
+                      <tr>
+                        <th>User</th>
+                        <th>Match</th>
+                        <th>Created</th>
+                      </tr>
+                    </thead>
+                    <tbody id="recent-activity">
+                      <tr>
+                        <td colspan="3" class="text-center">Loading...</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Users Section -->
+          <div id="users-section" class="content-section">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h4>User Management</h4>
+              <div class="d-flex gap-2">
+                <input
+                  type="text"
+                  class="form-control"
+                  id="user-search"
+                  placeholder="Search users..."
+                />
+                <select class="form-select" id="role-filter">
+                  <option value="">All Roles</option>
+                  <option value="user">User</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-striped">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Fantasy Teams</th>
+                    <th>Joined</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="users-table">
+                  <tr>
+                    <td colspan="6" class="text-center">Loading...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Matches Section -->
+          <div id="matches-section" class="content-section">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h4>Match Management</h4>
+              <div class="d-flex gap-2">
+                <select class="form-select" id="status-filter">
+                  <option value="">All Status</option>
+                  <option value="scheduled">Scheduled</option>
+                  <option value="live">Live</option>
+                  <option value="completed">Completed</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+                <select class="form-select" id="stage-filter">
+                  <option value="">All Stages</option>
+                  <option value="league">League</option>
+                  <option value="semi">Semi Final</option>
+                  <option value="final">Final</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-striped">
+                <thead>
+                  <tr>
+                    <th>Match</th>
+                    <th>League</th>
+                    <th>Start Time</th>
+                    <th>Status</th>
+                    <th>Stage</th>
+                    <th>Fantasy Teams</th>
+                    <th>Stats</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="matches-table">
+                  <tr>
+                    <td colspan="8" class="text-center">Loading...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Players Section -->
+          <div id="players-section" class="content-section">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h4>Player Management</h4>
+              <div class="d-flex gap-2">
+                <input
+                  type="text"
+                  class="form-control"
+                  id="player-search"
+                  placeholder="Search players..."
+                />
+                <select class="form-select" id="team-filter">
+                  <option value="">All Teams</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-striped">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Role</th>
+                    <th>Team</th>
+                    <th>Credit Value</th>
+                    <th>Matches</th>
+                    <th>Total Runs</th>
+                    <th>Fantasy Points</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="players-table">
+                  <tr>
+                    <td colspan="8" class="text-center">Loading...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Data Sync Section -->
+          <div id="data-sync-section" class="content-section">
+            <h4>ESPN Data Synchronization</h4>
+            <div class="row mb-4">
+              <div class="col-md-12">
+                <div class="card">
+                  <div class="card-body">
+                    <h5>Sync Operations</h5>
+                    <div class="d-flex gap-2 mb-3">
+                      <button
+                        class="btn btn-primary"
+                        onclick="syncData('full')"
+                      >
+                        <i class="bi bi-arrow-repeat"></i> Full Sync
+                      </button>
+                      <button
+                        class="btn btn-outline-primary"
+                        onclick="syncData('teams')"
+                      >
+                        <i class="bi bi-people"></i> Sync Teams
+                      </button>
+                      <button
+                        class="btn btn-outline-primary"
+                        onclick="syncData('players')"
+                      >
+                        <i class="bi bi-person"></i> Sync Players
+                      </button>
+                      <button
+                        class="btn btn-outline-primary"
+                        onclick="syncData('matches')"
+                      >
+                        <i class="bi bi-calendar"></i> Sync Matches
+                      </button>
+                    </div>
+                    <div
+                      id="sync-status"
+                      class="alert alert-info"
+                      style="display: none"
+                    ></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- System Logs Section -->
+          <div id="logs-section" class="content-section">
+            <h4>System Logs</h4>
+            <div class="table-responsive">
+              <table class="table table-striped">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                    <th>Timestamp</th>
+                    <th>Details</th>
+                  </tr>
+                </thead>
+                <tbody id="logs-table">
+                  <tr>
+                    <td colspan="4" class="text-center">Loading...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="admin.js"></script>
+  </body>
+</html>
